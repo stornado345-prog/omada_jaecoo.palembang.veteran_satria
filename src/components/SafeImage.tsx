@@ -1,5 +1,6 @@
 import { CarFront } from 'lucide-react';
 import { useState } from 'react';
+import { withBasePath } from '../lib/assets';
 
 interface SafeImageProps {
   src?: string;
@@ -35,7 +36,7 @@ export function SafeImage({
 
   return (
     <img
-      src={src}
+      src={withBasePath(src)}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

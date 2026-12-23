@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import type { HeroBannerItem } from '../data/seedCatalog';
+import { withBasePath } from '../lib/assets';
 import { PREMIUM_EASE } from './motion/MotionPrimitives';
 
 interface HeroBannerCarouselProps {
@@ -255,7 +256,7 @@ export function HeroBannerCarousel({
                   className="min-w-full shrink-0 aspect-[16/9] bg-[#06172F]"
                 >
                   <img
-                    src={banner.src}
+                    src={withBasePath(banner.src)}
                     alt={banner.alt}
                     draggable={false}
                     loading="eager"
