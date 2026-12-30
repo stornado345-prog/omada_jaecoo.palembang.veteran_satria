@@ -4,16 +4,11 @@
  */
 
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
-import { AboutContactView } from './components/AboutContactView';
-import { AdminDashboard } from './components/AdminDashboard';
-import { CatalogView } from './components/CatalogView';
-import { CompareView } from './components/CompareView';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Footer } from './components/Footer';
-import { GalleryView } from './components/GalleryView';
-import { HomeView } from './components/HomeView';
 import { CustomCursor } from './components/motion/CustomCursor';
 import {
   BackToTopButton,
@@ -21,17 +16,14 @@ import {
   ScrollProgressBar,
 } from './components/motion/MotionPrimitives';
 import { Navbar } from './components/Navbar';
-import { PromoView } from './components/PromoView';
-import { SimulationView } from './components/SimulationView';
-import { VehicleDetailView } from './components/VehicleDetailView';
+import { SeoManager } from './components/SeoManager';
 import {
   SEED_GALLERY,
   SEED_PROMOS,
   SEED_SETTINGS,
   SEED_VEHICLES,
 } from './data/seedCatalog';
-import { testConnection } from './lib/firebase';
-import { loadShowroomData } from './lib/showroomStore';
+import { getPathForRoute, getPathForVehicle, resolveRoute } from './lib/seoPages';
 import type {
   GalleryItem,
   Promo,
@@ -40,23 +32,77 @@ import type {
   Vehicle,
 } from './types/showroom';
 
+const AboutContactView = lazy(() =>
+  import('./components/AboutContactView').then(({ AboutContactView }) => ({
+    default: AboutContactView,
+  })),
+);
+const AdminDashboard = lazy(() =>
+  import('./components/AdminDashboard').then(({ AdminDashboard }) => ({
+    default: AdminDashboard,
+  })),
+);
+const CatalogView = lazy(() =>
+  import('./components/CatalogView').then(({ CatalogView }) => ({
+    default: CatalogView,
+  })),
+);
+const CompareView = lazy(() =>
+  import('./components/CompareView').then(({ CompareView }) => ({
+    default: CompareView,
+  })),
+);
+const GalleryView = lazy(() =>
+  import('./components/GalleryView').then(({ GalleryView }) => ({
+    default: GalleryView,
+  })),
+);
+const HomeView = lazy(() =>
+  import('./components/HomeView').then(({ HomeView }) => ({
+    default: HomeView,
+  })),
+);
+const PromoView = lazy(() =>
+  import('./components/PromoView').then(({ PromoView }) => ({
+    default: PromoView,
+  })),
+);
+const SimulationView = lazy(() =>
+  import('./components/SimulationView').then(({ SimulationView }) => ({
+    default: SimulationView,
+  })),
+);
+const VehicleDetailView = lazy(() =>
+  import('./components/VehicleDetailView').then(({ VehicleDetailView }) => ({
+    default: VehicleDetailView,
+  })),
+);
+
 export default function App() {
-  const [route, setRoute] = useState<RouteView>('home');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const routeMatch = resolveRoute(location.pathname, location.search);
+  const route = routeMatch.route;
   const [vehicles, setVehicles] = useState<Vehicle[]>(SEED_VEHICLES);
   const [promos, setPromos] = useState<Promo[]>(SEED_PROMOS);
   const [gallery, setGallery] = useState<GalleryItem[]>(SEED_GALLERY);
   const [settings, setSettings] = useState<SiteSettings>(SEED_SETTINGS);
   const [dataSource, setDataSource] = useState<'firestore' | 'seed'>('seed');
 
-  const [selectedVehicleId, setSelectedVehicleId] = useState<string>(
-    SEED_VEHICLES[0]?.id || '',
-  );
   const [simulationVehicleId, setSimulationVehicleId] = useState<string>(
     SEED_VEHICLES[0]?.id || '',
   );
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const selectedVehicleId = routeMatch.vehicleId || SEED_VEHICLES[0]?.id || '';
+
+  useEffect(() => {
+    if (routeMatch.notFound) {
+      navigate('/', { replace: true });
+    }
+  }, [navigate, routeMatch.notFound]);
 
   const refreshShowroom = useCallback(async () => {
+    const { loadShowroomData } = await import('./lib/showroomData');
     const bundle = await loadShowroomData();
     setVehicles(bundle.vehicles);
     setPromos(bundle.promos);
@@ -66,16 +112,23 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    void testConnection();
     void refreshShowroom();
   }, [refreshShowroom]);
 
   const selectedVehicle =
     vehicles.find((v) => v.id === selectedVehicleId) || vehicles[0] || null;
 
+  const navigateToRoute = useCallback((nextRoute: RouteView) => {
+    navigate(
+      getPathForRoute(
+        nextRoute,
+        nextRoute === 'detail' ? selectedVehicleId : undefined,
+      ),
+    );
+  }, [navigate, selectedVehicleId]);
+
   const handleViewDetail = (vehicle: Vehicle) => {
-    setSelectedVehicleId(vehicle.id);
-    setRoute('detail');
+    navigate(getPathForVehicle(vehicle));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -93,7 +146,7 @@ export default function App() {
 
   const handleOpenSimulation = (vehicleId: string) => {
     setSimulationVehicleId(vehicleId);
-    setRoute('simulasi');
+    navigateToRoute('simulasi');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -106,10 +159,12 @@ export default function App() {
           <ScrollProgressBar />
           <CustomCursor />
 
+          <SeoManager settings={settings} vehicle={selectedVehicle} />
+
           <Navbar
             activeRoute={route}
             settings={settings}
-            onNavigate={setRoute}
+            onNavigate={navigateToRoute}
           />
 
           <main className="flex-1">
@@ -121,106 +176,108 @@ export default function App() {
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.28, ease: PREMIUM_EASE }}
               >
-                {route === 'home' ? (
-                  <HomeView
-                    settings={settings}
-                    vehicles={vehicles}
-                    promos={promos}
-                    compareIds={compareIds}
-                    onNavigate={setRoute}
-                    onViewDetail={handleViewDetail}
-                    onToggleCompare={handleToggleCompare}
-                    onOpenSimulation={handleOpenSimulation}
-                  />
-                ) : null}
+                <Suspense fallback={null}>
+                  {route === 'home' ? (
+                    <HomeView
+                      settings={settings}
+                      vehicles={vehicles}
+                      promos={promos}
+                      compareIds={compareIds}
+                      onNavigate={navigateToRoute}
+                      onViewDetail={handleViewDetail}
+                      onToggleCompare={handleToggleCompare}
+                      onOpenSimulation={handleOpenSimulation}
+                    />
+                  ) : null}
 
-                {route === 'katalog' ? (
-                  <CatalogView
-                    vehicles={vehicles}
-                    settings={settings}
-                    compareIds={compareIds}
-                    onViewDetail={handleViewDetail}
-                    onToggleCompare={handleToggleCompare}
-                    onClearCompare={() => setCompareIds([])}
-                    onOpenCompare={() => {
-                      setRoute('compare');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                  />
-                ) : null}
+                  {route === 'katalog' ? (
+                    <CatalogView
+                      vehicles={vehicles}
+                      settings={settings}
+                      compareIds={compareIds}
+                      onViewDetail={handleViewDetail}
+                      onToggleCompare={handleToggleCompare}
+                      onClearCompare={() => setCompareIds([])}
+                      onOpenCompare={() => {
+                        navigateToRoute('compare');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    />
+                  ) : null}
 
-                {route === 'detail' && selectedVehicle ? (
-                  <VehicleDetailView
-                    vehicle={selectedVehicle}
-                    allVehicles={vehicles}
-                    settings={settings}
-                    isCompared={compareIds.includes(selectedVehicle.id)}
-                    onBack={() => {
-                      setRoute('katalog');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    onSelectVariant={handleViewDetail}
-                    onToggleCompare={handleToggleCompare}
-                    onOpenCompare={() => {
-                      setRoute('compare');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    onOpenSimulation={handleOpenSimulation}
-                  />
-                ) : null}
+                  {route === 'detail' && selectedVehicle ? (
+                    <VehicleDetailView
+                      vehicle={selectedVehicle}
+                      allVehicles={vehicles}
+                      settings={settings}
+                      isCompared={compareIds.includes(selectedVehicle.id)}
+                      onBack={() => {
+                        navigateToRoute('katalog');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onSelectVariant={handleViewDetail}
+                      onToggleCompare={handleToggleCompare}
+                      onOpenCompare={() => {
+                        navigateToRoute('compare');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onOpenSimulation={handleOpenSimulation}
+                    />
+                  ) : null}
 
-                {route === 'compare' ? (
-                  <CompareView
-                    vehicles={vehicles}
-                    settings={settings}
-                    initialIds={compareIds}
-                    onViewDetail={handleViewDetail}
-                  />
-                ) : null}
+                  {route === 'compare' ? (
+                    <CompareView
+                      vehicles={vehicles}
+                      settings={settings}
+                      initialIds={compareIds}
+                      onViewDetail={handleViewDetail}
+                    />
+                  ) : null}
 
-                {route === 'promo' ? (
-                  <PromoView
-                    promos={promos}
-                    settings={settings}
-                    onNavigate={setRoute}
-                  />
-                ) : null}
+                  {route === 'promo' ? (
+                    <PromoView
+                      promos={promos}
+                      settings={settings}
+                      onNavigate={navigateToRoute}
+                    />
+                  ) : null}
 
-                {route === 'simulasi' ? (
-                  <SimulationView
-                    vehicles={vehicles}
-                    settings={settings}
-                    initialVehicleId={simulationVehicleId}
-                  />
-                ) : null}
+                  {route === 'simulasi' ? (
+                    <SimulationView
+                      vehicles={vehicles}
+                      settings={settings}
+                      initialVehicleId={simulationVehicleId}
+                    />
+                  ) : null}
 
-                {route === 'galeri' ? (
-                  <GalleryView items={gallery} settings={settings} />
-                ) : null}
+                  {route === 'galeri' ? (
+                    <GalleryView items={gallery} settings={settings} />
+                  ) : null}
 
-                {route === 'tentang' || route === 'kontak' ? (
-                  <AboutContactView
-                    mode={route}
-                    settings={settings}
-                    vehicles={vehicles}
-                  />
-                ) : null}
+                  {route === 'tentang' || route === 'kontak' ? (
+                    <AboutContactView
+                      mode={route}
+                      settings={settings}
+                      vehicles={vehicles}
+                    />
+                  ) : null}
 
-                {route === 'admin' ? (
-                  <AdminDashboard
-                    vehicles={vehicles}
-                    promos={promos}
-                    gallery={gallery}
-                    settings={settings}
-                    dataSource={dataSource}
-                    onRefresh={refreshShowroom}
-                  />
-                ) : null}
+                  {route === 'admin' ? (
+                    <AdminDashboard
+                      vehicles={vehicles}
+                      promos={promos}
+                      gallery={gallery}
+                      settings={settings}
+                      dataSource={dataSource}
+                      onRefresh={refreshShowroom}
+                    />
+                  ) : null}
+                </Suspense>
               </motion.div>
             </AnimatePresence>
           </main>
 
-          <Footer settings={settings} onNavigate={setRoute} />
+          <Footer settings={settings} onNavigate={navigateToRoute} />
           <BackToTopButton />
           <FloatingWhatsApp
             settings={settings}

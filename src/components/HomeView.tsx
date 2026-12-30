@@ -108,6 +108,8 @@ export function HomeView({
             <SafeImage
               src={settings.heroBackdropUrl}
               alt="Showroom OMODA JAECOO Veteran Palembang"
+              loading="eager"
+              fetchPriority="high"
               className="w-full h-full object-cover"
             />
           </motion.div>

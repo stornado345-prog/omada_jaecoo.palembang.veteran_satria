@@ -1,12 +1,15 @@
 import { CarFront } from 'lucide-react';
 import { useState } from 'react';
 import { withBasePath } from '../lib/assets';
+import { getResponsiveWebpImage } from '../lib/responsiveWebpSources';
 
 interface SafeImageProps {
   src?: string;
   alt: string;
   className?: string;
   fallbackTitle?: string;
+  loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export function SafeImage({
@@ -14,6 +17,8 @@ export function SafeImage({
   alt,
   className = '',
   fallbackTitle,
+  loading = 'lazy',
+  fetchPriority = 'auto',
 }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -34,14 +39,30 @@ export function SafeImage({
     );
   }
 
+  const responsiveWebp = getResponsiveWebpImage(src);
+  const webpSrcSet = responsiveWebp?.sources
+    .map(({ src: source, width }) => `${withBasePath(source)} ${width}w`)
+    .join(', ');
+
   return (
-    <img
-      src={withBasePath(src)}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={className}
-      loading="lazy"
-    />
+    <picture className="block w-full h-full">
+      {webpSrcSet ? (
+        <source
+          type="image/webp"
+          srcSet={webpSrcSet}
+          sizes={responsiveWebp?.sizes}
+        />
+      ) : null}
+      <img
+        src={withBasePath(src)}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        className={className}
+        loading={loading}
+        fetchPriority={fetchPriority}
+        decoding="async"
+      />
+    </picture>
   );
 }

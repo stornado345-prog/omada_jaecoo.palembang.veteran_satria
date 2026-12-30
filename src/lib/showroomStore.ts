@@ -3,10 +3,6 @@ import {
   deleteDoc,
   doc,
   getDoc,
-  getDocs,
-  limit,
-  orderBy,
-  query,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -17,13 +13,7 @@ import {
   SEED_SETTINGS,
   SEED_VEHICLES,
 } from '../data/seedCatalog';
-import type {
-  GalleryItem,
-  Promo,
-  ShowroomBundle,
-  SiteSettings,
-  Vehicle,
-} from '../types/showroom';
+import type { GalleryItem, Promo, SiteSettings, Vehicle } from '../types/showroom';
 import {
   auth,
   BOOTSTRAPPED_ADMIN_EMAIL,
@@ -66,52 +56,6 @@ export async function checkIsAdminUser(): Promise<boolean> {
     return snap.exists();
   } catch {
     return false;
-  }
-}
-
-export async function loadShowroomData(): Promise<ShowroomBundle> {
-  try {
-    const [vehiclesSnap, promosSnap, gallerySnap, settingsSnap] = await Promise.all([
-      getDocs(query(collection(db, 'vehicles'), orderBy('sortOrder', 'asc'), limit(50))),
-      getDocs(query(collection(db, 'promos'), orderBy('sortOrder', 'asc'), limit(30))),
-      getDocs(query(collection(db, 'gallery'), orderBy('sortOrder', 'asc'), limit(50))),
-      getDoc(doc(db, 'siteSettings', 'main')),
-    ]);
-
-    const hasFirestoreCatalog = !vehiclesSnap.empty;
-
-    const vehicles: Vehicle[] = hasFirestoreCatalog
-      ? vehiclesSnap.docs.map((d) => d.data() as Vehicle)
-      : SEED_VEHICLES;
-
-    const promos: Promo[] = !promosSnap.empty
-      ? promosSnap.docs.map((d) => d.data() as Promo)
-      : SEED_PROMOS;
-
-    const gallery: GalleryItem[] = !gallerySnap.empty
-      ? gallerySnap.docs.map((d) => d.data() as GalleryItem)
-      : SEED_GALLERY;
-
-    const settings: SiteSettings = settingsSnap.exists()
-      ? (settingsSnap.data() as SiteSettings)
-      : SEED_SETTINGS;
-
-    return {
-      vehicles,
-      promos,
-      gallery,
-      settings,
-      source: hasFirestoreCatalog ? 'firestore' : 'seed',
-    };
-  } catch (error) {
-    console.warn('Menggunakan katalog awal sementara:', error);
-    return {
-      vehicles: SEED_VEHICLES,
-      promos: SEED_PROMOS,
-      gallery: SEED_GALLERY,
-      settings: SEED_SETTINGS,
-      source: 'seed',
-    };
   }
 }
 

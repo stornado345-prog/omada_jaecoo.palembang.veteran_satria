@@ -64,6 +64,8 @@ ${notes.trim() ? `Catatan: ${notes.trim()}` : 'Mohon informasi harga OTR, promo 
                 src={settings.portraitUrl}
                 alt={`${settings.consultantName} — ${settings.consultantTitle}`}
                 fallbackTitle={settings.consultantName}
+                loading="eager"
+                fetchPriority="high"
                 className="w-full h-full object-contain object-bottom transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             </div>

@@ -28,19 +28,24 @@ export interface HeroBannerItem {
 
 export const HERO_BANNERS: HeroBannerItem[] = [
   {
-    id: 'banner-ev-lineup',
-    src: '/assets/aistudio/Gemini_Generated_Image_e2828658a9174e7f_a527b255.jpeg',
-    alt: 'OMODA | JAECOO Veteran Palembang — Lini Mobil Listrik OMODA O4 & JAECOO J5 EV',
+    id: 'banner-palembang-01',
+    src: '/assets/hero-banner-01.jpeg',
+    alt: 'OMODA O4 dan JAECOO J5 EV di Palembang',
   },
   {
-    id: 'banner-jaecoo-j7',
-    src: '/assets/aistudio/Gemini_Generated_Image_3ea4d8d64b9c23b9_eca030fe.jpeg',
-    alt: 'JAECOO J7 Super Hybrid System PHEV — Varian SIVP & ARDIS AWD Veteran Palembang',
+    id: 'banner-palembang-02',
+    src: '/assets/hero-banner-02.jpeg',
+    alt: 'OMODA O4 dan JAECOO J5 EV di Palembang',
   },
   {
-    id: 'banner-jaecoo-j8',
-    src: '/assets/aistudio/Gemini_Generated_Image_156397708ace0850_f3bf96c1.jpeg',
-    alt: 'JAECOO J8 Flagship SUV — ICE ARDIS & Super Hybrid ARDIS Veteran Palembang',
+    id: 'banner-palembang-03',
+    src: '/assets/hero-banner-03.jpeg',
+    alt: 'OMODA O4 dan JAECOO J5 EV di Palembang',
+  },
+  {
+    id: 'banner-palembang-04',
+    src: '/assets/hero-banner-04.jpeg',
+    alt: 'OMODA O4 dan JAECOO J5 EV di Palembang',
   },
 ];
 

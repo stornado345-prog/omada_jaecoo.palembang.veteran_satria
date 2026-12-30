@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -226,7 +227,7 @@ export function HeroBannerCarousel({
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
-        className="relative w-full max-w-[1920px] mx-auto overflow-hidden select-none touch-pan-y cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1677FF]"
+        className="relative w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] max-w-6xl mx-auto overflow-hidden rounded-xl select-none touch-pan-y cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1677FF]"
       >
         <motion.div
           initial={{ opacity: 0 }}
@@ -253,21 +254,61 @@ export function HeroBannerCarousel({
                 <div
                   key={`${banner.id}-${idx}`}
                   aria-hidden={isClone || idx - 1 !== activeDotIndex}
-                  className="min-w-full shrink-0 aspect-[16/9] bg-[#06172F]"
+                  className="w-full min-w-0 flex-[0_0_100%] aspect-[21/9] bg-[#06172F]"
                 >
-                  <img
-                    src={withBasePath(banner.src)}
-                    alt={banner.alt}
-                    draggable={false}
-                    loading="eager"
-                    decoding="async"
-                    className="w-full h-full object-cover block pointer-events-none select-none"
-                  />
+                  <picture className="block w-full h-full">
+                    <source
+                      type="image/webp"
+                      sizes="(max-width: 768px) calc(100vw - 2rem), (max-width: 1152px) calc(100vw - 3rem), 1152px"
+                      srcSet={[640, 1024, 1493]
+                        .map(
+                          (width) =>
+                            `${withBasePath(
+                              banner.src.replace(/\.jpe?g$/i, `-${width}.webp`),
+                            )} ${width}w`,
+                        )
+                        .join(', ')}
+                    />
+                    <img
+                      src={withBasePath(banner.src)}
+                      alt={banner.alt}
+                      width={1493}
+                      height={640}
+                      draggable={false}
+                      loading={idx === trackIndex ? 'eager' : 'lazy'}
+                      fetchPriority={idx === trackIndex ? 'high' : 'auto'}
+                      decoding="async"
+                      className="w-full h-full object-cover block pointer-events-none select-none"
+                    />
+                  </picture>
                 </div>
               );
             })}
           </div>
         </motion.div>
+
+        {count > 1 ? (
+          <>
+            <button
+              type="button"
+              aria-label="Banner sebelumnya"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => goToRelative(-1)}
+              className="absolute left-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#06172F]/75 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-[#0755B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-4"
+            >
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Banner berikutnya"
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={() => goToRelative(1)}
+              className="absolute right-3 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#06172F]/75 text-white shadow-lg backdrop-blur-sm transition-colors hover:bg-[#0755B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-4"
+            >
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </>
+        ) : null}
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-6 sm:h-12 bg-gradient-to-t from-[#06172F] to-transparent" />
       </div>

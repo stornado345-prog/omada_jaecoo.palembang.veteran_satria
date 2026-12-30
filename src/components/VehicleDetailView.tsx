@@ -145,6 +145,8 @@ export function VehicleDetailView({
                     src={mainImage}
                     alt={`${vehicle.model} ${vehicle.variant} — ${galleryTab}`}
                     fallbackTitle={`${vehicle.model} ${vehicle.variant}`}
+                    loading="eager"
+                    fetchPriority="high"
                     className="w-full h-full object-cover"
                   />
                 </motion.div>

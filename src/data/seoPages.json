@@ -1,0 +1,220 @@
+{
+  "siteName": "Satria Tornado | OMODA & JAECOO Palembang",
+  "defaultImage": "/assets/hero-banner-01.jpeg",
+  "pages": [
+    {
+      "path": "/",
+      "route": "home",
+      "primary": true,
+      "title": "OMODA & JAECOO Palembang | Satria Tornado",
+      "description": "Informasi kendaraan OMODA dan JAECOO di Palembang. Konsultasikan pilihan model, promo, dan test drive bersama Satria Tornado.",
+      "image": "/assets/hero-banner-01.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" }
+      ]
+    },
+    {
+      "path": "/jaecoo-palembang/",
+      "route": "katalog",
+      "primary": true,
+      "title": "Katalog JAECOO Palembang | OMODA & JAECOO",
+      "description": "Jelajahi katalog kendaraan JAECOO dan OMODA di Palembang, termasuk informasi model, varian, spesifikasi, dan konsultasi.",
+      "image": "/assets/hero-banner-01.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Katalog JAECOO Palembang", "path": "/jaecoo-palembang/" }
+      ]
+    },
+    {
+      "path": "/jaecoo-j5-palembang/",
+      "route": "detail",
+      "primary": true,
+      "defaultVehicleId": "jaecoo-j5-ev-premium",
+      "vehicleIds": ["jaecoo-j5-ev-premium"],
+      "title": "JAECOO J5 EV Palembang | Informasi Model & Konsultasi",
+      "description": "Lihat informasi dan spesifikasi JAECOO J5 EV Premium di Palembang. Hubungi Satria Tornado untuk konsultasi ketersediaan, harga, dan test drive.",
+      "image": "/assets/aistudio/Gemini_Generated_Image_6e2f184cc6102c6b_b41e26bf.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Katalog JAECOO Palembang", "path": "/jaecoo-palembang/" },
+        { "name": "JAECOO J5 EV", "path": "/jaecoo-j5-palembang/" }
+      ]
+    },
+    {
+      "path": "/jaecoo-j7-palembang/",
+      "route": "detail",
+      "primary": true,
+      "defaultVehicleId": "jaecoo-j7-shs-phev",
+      "vehicleIds": [
+        "jaecoo-j7-shs-phev",
+        "jaecoo-j7-shs-sivp",
+        "jaecoo-j7-shs-ardis"
+      ],
+      "title": "JAECOO J7 Palembang | Informasi Varian & Konsultasi",
+      "description": "Kenali pilihan varian JAECOO J7 di Palembang. Dapatkan informasi spesifikasi dan konsultasi langsung bersama Satria Tornado.",
+      "image": "/assets/aistudio/Gemini_Generated_Image_b878af49e1e28006_008245ad.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Katalog JAECOO Palembang", "path": "/jaecoo-palembang/" },
+        { "name": "JAECOO J7", "path": "/jaecoo-j7-palembang/" }
+      ]
+    },
+    {
+      "path": "/jaecoo-j8-palembang/",
+      "route": "detail",
+      "primary": true,
+      "defaultVehicleId": "jaecoo-j8-shs-ardis",
+      "vehicleIds": [
+        "jaecoo-j8-ice-ardis",
+        "jaecoo-j8-shs-ardis"
+      ],
+      "title": "JAECOO J8 Palembang | Informasi Varian & Konsultasi",
+      "description": "Lihat informasi JAECOO J8 dan pilihan variannya di Palembang. Hubungi Satria Tornado untuk konsultasi spesifikasi dan ketersediaan.",
+      "image": "/assets/aistudio/Gemini_Generated_Image_7eb8279494c90a52_d0370e3b.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Katalog JAECOO Palembang", "path": "/jaecoo-palembang/" },
+        { "name": "JAECOO J8", "path": "/jaecoo-j8-palembang/" }
+      ]
+    },
+    {
+      "path": "/omoda-4-palembang/",
+      "route": "detail",
+      "primary": true,
+      "defaultVehicleId": "omoda-o4-ev",
+      "vehicleIds": ["omoda-o4-ev"],
+      "title": "OMODA O4 EV Palembang | Informasi Model & Konsultasi",
+      "description": "Temukan informasi OMODA O4 EV di Palembang. Konsultasikan spesifikasi, ketersediaan, dan test drive bersama Satria Tornado.",
+      "image": "/assets/aistudio/Gemini_Generated_Image_2a440f401fcd7350_d0b37819.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Katalog JAECOO Palembang", "path": "/jaecoo-palembang/" },
+        { "name": "OMODA O4 EV", "path": "/omoda-4-palembang/" }
+      ]
+    },
+    {
+      "path": "/satria-tornado/",
+      "route": "tentang",
+      "primary": true,
+      "title": "Satria Tornado | Sales Consultant OMODA & JAECOO Palembang",
+      "description": "Kenali Satria Tornado, Sales Consultant OMODA dan JAECOO di Palembang. Pelajari layanan konsultasi kendaraan dan cara menghubungi.",
+      "image": "/src/assets/images/satria_blue_suit_cutout.png",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Satria Tornado", "path": "/satria-tornado/" }
+      ]
+    },
+    {
+      "path": "/promo-jaecoo-palembang/",
+      "route": "promo",
+      "primary": true,
+      "title": "Promo JAECOO Palembang | Informasi Program Terbaru",
+      "description": "Lihat informasi program dan promo kendaraan JAECOO serta OMODA di Palembang. Konfirmasikan syarat dan periode promo kepada Satria Tornado.",
+      "image": "/assets/hero-banner-01.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Promo JAECOO Palembang", "path": "/promo-jaecoo-palembang/" }
+      ]
+    },
+    {
+      "path": "/galeri-jaecoo/",
+      "route": "galeri",
+      "primary": true,
+      "title": "Galeri JAECOO Palembang | OMODA & JAECOO",
+      "description": "Lihat galeri kendaraan dan aktivitas showroom OMODA serta JAECOO di Palembang.",
+      "image": "/assets/hero-banner-01.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Galeri JAECOO", "path": "/galeri-jaecoo/" }
+      ]
+    },
+    {
+      "path": "/kontak-jaecoo-palembang/",
+      "route": "kontak",
+      "primary": true,
+      "title": "Kontak JAECOO Palembang | Satria Tornado",
+      "description": "Hubungi Satria Tornado untuk konsultasi OMODA dan JAECOO di Palembang, informasi lokasi, atau permintaan jadwal test drive.",
+      "image": "/src/assets/images/satria_blue_suit_cutout.png",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Kontak JAECOO Palembang", "path": "/kontak-jaecoo-palembang/" }
+      ]
+    },
+    {
+      "path": "/tentang-jaecoo/",
+      "route": "tentang",
+      "primary": false,
+      "title": "Tentang Konsultasi JAECOO Palembang | Satria Tornado",
+      "description": "Informasi layanan konsultasi JAECOO di Palembang bersama Satria Tornado, termasuk pilihan kendaraan dan cara menghubungi konsultan.",
+      "image": "/src/assets/images/satria_blue_suit_cutout.png",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Tentang JAECOO", "path": "/tentang-jaecoo/" }
+      ]
+    },
+    {
+      "path": "/simulasi-kredit/",
+      "route": "simulasi",
+      "primary": true,
+      "title": "Simulasi Kredit Mobil di Palembang | OMODA & JAECOO",
+      "description": "Gunakan simulasi untuk memperkirakan cicilan kendaraan OMODA dan JAECOO. Hubungi Satria Tornado untuk konfirmasi penawaran.",
+      "image": "/assets/hero-banner-01.jpeg",
+      "indexable": true,
+      "includeInSitemap": true,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Simulasi Kredit", "path": "/simulasi-kredit/" }
+      ]
+    },
+    {
+      "path": "/bandingkan-mobil/",
+      "route": "compare",
+      "primary": true,
+      "title": "Bandingkan Kendaraan | OMODA & JAECOO",
+      "description": "Bandingkan spesifikasi kendaraan OMODA dan JAECOO.",
+      "image": "/assets/hero-banner-01.jpeg",
+      "indexable": false,
+      "includeInSitemap": false,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Bandingkan Mobil", "path": "/bandingkan-mobil/" }
+      ]
+    },
+    {
+      "path": "/admin/",
+      "route": "admin",
+      "primary": true,
+      "title": "Admin | Satria Tornado",
+      "description": "Panel administrasi showroom.",
+      "image": "/assets/hero-banner-01.jpeg",
+      "indexable": false,
+      "includeInSitemap": false,
+      "breadcrumb": [
+        { "name": "Beranda", "path": "/" },
+        { "name": "Admin", "path": "/admin/" }
+      ]
+    }
+  ]
+}

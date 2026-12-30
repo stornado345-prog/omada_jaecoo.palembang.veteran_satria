@@ -100,6 +100,17 @@ http://localhost:3000
 npm run build
 ```
 
+### Performance Assets
+
+Public pages load their route components on demand; the admin and its Firebase authentication code are kept out of the public entry bundle. Keep the generated WebP variants alongside the original JPEG banner sources when replacing a banner. The homepage showroom backdrop also has responsive WebP variants and remains backed by its original image.
+
+### SEO Site URL
+
+Set `VITE_SITE_URL` in the production build environment to the confirmed public site root.
+For a project site hosted below a path, include that path in the value. Do not set a guessed
+production domain. Until configured, route metadata uses the active host at runtime and the
+generated sitemap contains no URLs; the build will still create route-specific HTML documents.
+
 ## Project Information
 
 **Project Name:** OMADA JAECOO Palembang Veteran
