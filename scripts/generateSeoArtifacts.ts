@@ -171,6 +171,7 @@ async function main(): Promise<void> {
   const siteUrl = normalizeSiteUrl(configuredSiteUrl);
   const template = await readFile(path.join(outputRoot, 'index.html'), 'utf8');
   await writeRouteDocuments(template, siteUrl);
+  await writeFile(path.join(outputRoot, '404.html'), template, 'utf8');
   await Promise.all([writeSitemap(siteUrl), writeRobots(siteUrl)]);
   if (!siteUrl) {
     console.warn(
