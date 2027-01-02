@@ -120,7 +120,7 @@ export function Footer({ settings, onNavigate }: FooterProps) {
           </div>
 
           <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-            <p>© 2026 {settings.consultantName}. All Rights Reserved.</p>
+            <p>© 2027 {settings.consultantName}. All Rights Reserved.</p>
             <button
               type="button"
               onClick={() => go('admin')}

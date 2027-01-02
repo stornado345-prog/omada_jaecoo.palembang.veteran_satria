@@ -8,9 +8,10 @@ import {
   Navigation,
   Scale,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { HERO_BANNERS } from '../data/seedCatalog';
+import { useEffect, useMemo, useState } from 'react';
+import { ASSETS } from '../data/seedCatalog';
 import { buildWhatsAppUrl } from '../lib/formatters';
+import { withBasePath } from '../lib/assets';
 import type {
   Brand,
   Powertrain,
@@ -20,7 +21,6 @@ import type {
   Vehicle,
 } from '../types/showroom';
 import {
-  AmbientParticles,
   MagneticWrapper,
   MaskReveal,
   PREMIUM_EASE,
@@ -28,9 +28,16 @@ import {
   TextStagger,
 } from './motion/MotionPrimitives';
 import { useGsapParallax, useGsapScrollFloat } from './motion/useGsapParallax';
-import { HeroBannerCarousel } from './HeroBannerCarousel';
+import { HeroBanner } from './HeroBanner';
+import { VideoShowcase } from './VideoShowcase';
 import { SafeImage } from './SafeImage';
 import { VehicleCard } from './VehicleCard';
+
+const SHOWROOM_BACKGROUND_IMAGES = [
+  ASSETS.showroomServiceArea,
+  ASSETS.showroomEntrance,
+  ASSETS.showroomWorkshop,
+];
 
 interface HomeViewProps {
   settings: SiteSettings;
@@ -55,10 +62,20 @@ export function HomeView({
 }: HomeViewProps) {
   const [brandFilter, setBrandFilter] = useState<'ALL' | Brand>('ALL');
   const [powertrainFilter, setPowertrainFilter] = useState<'ALL' | Powertrain>('ALL');
+  const [activeShowroomBackground, setActiveShowroomBackground] = useState(0);
 
-  const heroParallaxRef = useGsapParallax<HTMLDivElement>({ yPercent: 14, scale: 1.08 });
   const portraitFloatRef = useGsapScrollFloat<HTMLDivElement>(18);
   const promoParallaxRef = useGsapParallax<HTMLDivElement>({ yPercent: 10, scale: 1.08 });
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setActiveShowroomBackground(
+        (current) => (current + 1) % SHOWROOM_BACKGROUND_IMAGES.length,
+      );
+    }, 6000);
+
+    return () => window.clearInterval(interval);
+  }, []);
 
   const activeVehicles = useMemo(
     () => vehicles.filter((v) => v.isActive),
@@ -92,30 +109,36 @@ export function HomeView({
 
   return (
     <div>
-      {/* 1. PRIMARY LANDSCAPE HERO BANNER CAROUSEL */}
-      <HeroBannerCarousel banners={HERO_BANNERS} autoPlayMs={4500} />
+      {/* 1. PRIMARY RESPONSIVE HERO BANNER */}
+      <HeroBanner />
 
-      {/* 2. OFFICIAL SALES CONSULTANT SECTION */}
-      <section className="relative bg-[#06172F] text-white overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden">
-          <motion.div
-            ref={heroParallaxRef}
-            initial={{ opacity: 0, scale: 1.12 }}
-            animate={{ opacity: 0.42, scale: 1.06 }}
-            transition={{ duration: 1.1, ease: PREMIUM_EASE }}
-            className="w-full h-full will-change-transform"
-          >
-            <SafeImage
-              src={settings.heroBackdropUrl}
-              alt="Showroom OMODA JAECOO Veteran Palembang"
-              loading="eager"
-              fetchPriority="high"
-              className="w-full h-full object-cover"
+      {/* 2. VIDEO SHOWCASE CAROUSEL */}
+      <VideoShowcase />
+
+      {/* 3. OFFICIAL SALES CONSULTANT SECTION */}
+      <section
+        data-navbar-tone="dark"
+        className="relative overflow-hidden bg-[#06172F] text-white"
+      >
+        <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+          <AnimatePresence initial={false} mode="sync">
+            <motion.img
+              key={activeShowroomBackground}
+              src={withBasePath(
+                SHOWROOM_BACKGROUND_IMAGES[activeShowroomBackground],
+              )}
+              alt=""
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.85, ease: PREMIUM_EASE }}
+              className="absolute inset-0 h-full w-full object-cover"
             />
-          </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-r from-[#06172F] via-[#06172F]/90 to-[#0755B8]/55" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#06172F] via-transparent to-[#06172F]/50" />
-          <AmbientParticles />
+          </AnimatePresence>
+          <div
+            className="absolute inset-0"
+            style={{ backgroundColor: 'rgba(6, 23, 47, 0.5)' }}
+          />
         </div>
 
         <div className="relative max-w-7xl mx-auto px-5 sm:px-8 pt-14 pb-16 lg:pt-20 lg:pb-20">
@@ -492,8 +515,26 @@ export function HomeView({
       ) : null}
 
       {/* ABOUT CONSULTANT */}
-      <section className="py-20 bg-[#F3F6FA] overflow-hidden">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+      <section
+        data-navbar-tone="light"
+        className="relative isolate overflow-hidden bg-[#F3F6FA] py-20 font-bold text-white"
+        style={{ textShadow: '0 1px 3px rgba(6, 23, 47, 0.85)' }}
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <video
+            src={withBasePath(ASSETS.testDriveBackgroundVideo)}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="absolute inset-0 h-full w-full object-cover opacity-90"
+          />
+          <div className="absolute inset-0 bg-white/10" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#1677FF]/10 via-[#0755B8]/10 to-[#06172F]/10" />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <ScrollReveal variant="blur-clear" className="lg:col-span-5">
               <div className="group aspect-[4/5] max-w-md mx-auto rounded-2xl overflow-hidden bg-gradient-to-b from-[#0755B8] to-[#06172F] shadow-xl flex items-end justify-center px-4 pt-6 border border-[#1677FF]/20">
@@ -507,16 +548,21 @@ export function HomeView({
             </ScrollReveal>
 
             <ScrollReveal variant="slide-right" delay={0.12} className="lg:col-span-7">
-              <p className="text-xs font-semibold text-[#0755B8] tracking-wide mb-2">
+              <p className="mb-2 text-xs font-bold tracking-wide text-white">
                 Profil Konsultan
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#06172F] tracking-tight text-balance">
-                Kenali Sales Consultant Anda
+              <h2 className="font-display text-[clamp(1rem,4.5vw,2.25rem)] font-extrabold leading-tight tracking-tight text-white">
+                <span className="block whitespace-nowrap">
+                  Jadwalkan Test Drive dan Temukan
+                </span>
+                <span className="block whitespace-nowrap">
+                  Kenyamanan Sesungguhnya.
+                </span>
               </h2>
-              <p className="mt-2 text-sm font-semibold text-slate-700">
+              <p className="mt-2 text-sm font-bold text-white">
                 {settings.consultantName} · {settings.consultantTitle} · {settings.dealerName}
               </p>
-              <div className="mt-5 space-y-4 text-slate-600 text-sm sm:text-base leading-relaxed">
+              <div className="mt-5 space-y-4 text-sm leading-relaxed text-white sm:text-base">
                 {settings.aboutBio.split('\n\n').map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
@@ -528,7 +574,7 @@ export function HomeView({
                     href={contactWaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-sheen inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#1677FF] hover:bg-[#0755B8] text-white text-sm font-semibold transition-colors"
+                    className="btn-sheen inline-flex items-center gap-2 rounded-lg bg-[#1677FF] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#0755B8]"
                   >
                     <MessageCircle className="w-4 h-4" aria-hidden="true" />
                     WhatsApp {settings.whatsappDisplay}
@@ -538,30 +584,30 @@ export function HomeView({
                   href={settings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-white border border-slate-200 hover:border-[#1677FF] text-[#06172F] text-sm font-semibold transition-all hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-[#06172F]/70 px-4 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:border-white/70 hover:bg-[#0755B8]"
                 >
-                  <Instagram className="w-4 h-4 text-[#0755B8]" aria-hidden="true" />
+                  <Instagram className="w-4 h-4 text-white" aria-hidden="true" />
                   Instagram
                 </a>
                 <a
                   href={settings.tiktokUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-white border border-slate-200 hover:border-[#1677FF] text-[#06172F] text-sm font-semibold transition-all hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-[#06172F]/70 px-4 py-3 text-sm font-bold text-white transition-all hover:-translate-y-0.5 hover:border-white/70 hover:bg-[#0755B8]"
                 >
                   TikTok
                 </a>
               </div>
 
               {activeVehicles[0] ? (
-                <div className="mt-8 pt-6 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-sm text-slate-600">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/30 pt-6">
+                  <p className="text-sm font-bold text-white">
                     Ingin tahu estimasi DP dan cicilan per bulan?
                   </p>
                   <button
                     type="button"
                     onClick={() => onOpenSimulation(activeVehicles[0].id)}
-                    className="group inline-flex items-center gap-1.5 text-sm font-semibold text-[#0755B8] hover:text-[#1677FF] transition-colors cursor-pointer link-underline"
+                    className="group inline-flex cursor-pointer items-center gap-1.5 text-sm font-bold text-white transition-colors hover:text-white link-underline"
                   >
                     Mulai Simulasi Kredit
                     <ArrowRight

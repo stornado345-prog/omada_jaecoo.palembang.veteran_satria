@@ -3,7 +3,15 @@ import type { GalleryItem, Promo, SiteSettings, Vehicle } from '../types/showroo
 export const HUBUNGI_SALES_TEXT = 'Hubungi Sales untuk Informasi Terbaru';
 
 export const ASSETS = {
-  heroBannerPrimary: '/assets/aistudio/Gemini_Generated_Image_e2828658a9174e7f_a527b255.jpeg',
+  heroBannerPrimary: '/assets/hero-showroom-veteran.jpeg',
+  heroLogo: '/assets/omoda-jaecoo-veteran-palembang-logo.png',
+  showroomEntrance: '/assets/aistudio/Gemini_Generated_Image_43d75102fc3a71d3_e64f7bfe.jpeg',
+  showroomServiceArea: '/assets/aistudio/Gemini_Generated_Image_ceecd268f8b2519b_f62f0ce8.jpeg',
+  showroomWorkshop: '/assets/aistudio/Gemini_Generated_Image_3a34645f1a585a65_e3764465.jpeg',
+  jaecooJ5Video: '/assets/j5-web-h264.mp4',
+  omodaO4Video: '/assets/omoda04web-h264.mp4',
+  jaecooJ7J8Video: '/assets/jaecoj7j8web-h264.mp4',
+  testDriveBackgroundVideo: '/assets/test-drive-background-h264.mp4',
   portrait: '/src/assets/images/satria_blue_suit_cutout.png',
   posterEv: '/assets/aistudio/WhatsApp_Image_2026-12-20_at_15.08.28_52068cc6.jpeg',
   posterLineup: '/assets/aistudio/WhatsApp_Image_2026-12-20_at_16.38.56_b77f4f27.jpeg',
@@ -19,35 +27,6 @@ export const ASSETS = {
   jaecooJ8Flagship: '/assets/aistudio/Gemini_Generated_Image_7eb8279494c90a52_d0370e3b.jpeg',
   suvInterior: '/assets/aistudio/Gemini_Generated_Image_98f293f88552f707_b78ce79b.jpeg',
 } as const;
-
-export interface HeroBannerItem {
-  id: string;
-  src: string;
-  alt: string;
-}
-
-export const HERO_BANNERS: HeroBannerItem[] = [
-  {
-    id: 'banner-palembang-01',
-    src: '/assets/hero-banner-01.jpeg',
-    alt: 'OMODA O4 dan JAECOO J5 EV di Palembang',
-  },
-  {
-    id: 'banner-palembang-02',
-    src: '/assets/hero-banner-02.jpeg',
-    alt: 'OMODA O4 dan JAECOO J5 EV di Palembang',
-  },
-  {
-    id: 'banner-palembang-03',
-    src: '/assets/hero-banner-03.jpeg',
-    alt: 'OMODA O4 dan JAECOO J5 EV di Palembang',
-  },
-  {
-    id: 'banner-palembang-04',
-    src: '/assets/hero-banner-04.jpeg',
-    alt: 'OMODA O4 dan JAECOO J5 EV di Palembang',
-  },
-];
 
 export const SEED_SETTINGS: SiteSettings = {
   consultantName: 'Satria Tornado',
@@ -69,7 +48,7 @@ export const SEED_SETTINGS: SiteSettings = {
   heroSubheadline:
     'Solusi terbaik untuk menemukan kendaraan premium OMODA dan JAECOO. Konsultasikan kebutuhan kendaraan Anda bersama saya di Jaecoo Veteran Palembang.',
   aboutBio:
-    'Saya Satria Tornado, Sales Consultant OMODA dan JAECOO di Veteran Palembang. Saya siap membantu Anda menemukan kendaraan yang sesuai dengan kebutuhan, gaya hidup, dan anggaran Anda.\n\nMulai dari pengenalan produk, konsultasi spesifikasi, informasi harga, promo, hingga proses pemesanan kendaraan. Saya berkomitmen memberikan pelayanan yang informatif, profesional, dan responsif.',
+    'Rasakan langsung sensasi berkendara bersama OMODA dan JAECOO melalui sesi test drive. Nikmati kenyamanan, performa, dan teknologi inovatifnya langsung dari balik kemudi.\n\nJadwalkan test drive Anda bersama saya di showroom OMODA | JAECOO Veteran Palembang. Saya siap membantu Anda memilih kendaraan yang sesuai dengan kebutuhan dan gaya hidup Anda.',
   portraitUrl: ASSETS.portrait,
   heroBackdropUrl: ASSETS.heroShowroom,
 };
@@ -392,7 +371,7 @@ export const SEED_GALLERY: GalleryItem[] = [
     title: 'OMODA | JAECOO Veteran Palembang — Lobi Utama',
     category: 'Showroom',
     caption: 'Akses masuk utama MM Palembang dengan unit display JAECOO J7 SHS-P di depan area konsultasi.',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image_43d75102fc3a71d3_e64f7bfe.jpeg',
+    imageUrl: ASSETS.showroomEntrance,
     externalUrl: '',
     isActive: true,
     sortOrder: 2,
@@ -402,7 +381,7 @@ export const SEED_GALLERY: GalleryItem[] = [
     title: 'OMODA | JAECOO Veteran Palembang — Area Service',
     category: 'Showroom',
     caption: 'Area penerimaan servis resmi dan unit kendaraan pelanggan di MM Palembang.',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image_ceecd268f8b2519b_f62f0ce8.jpeg',
+    imageUrl: ASSETS.showroomServiceArea,
     externalUrl: '',
     isActive: true,
     sortOrder: 3,
@@ -412,7 +391,7 @@ export const SEED_GALLERY: GalleryItem[] = [
     title: 'OMODA | JAECOO Veteran Palembang — Fasilitas Bengkel',
     category: 'Showroom',
     caption: 'Fasilitas bengkel resmi dilengkapi car lift modern dan ruang tunggu kaca untuk kenyamanan pelanggan.',
-    imageUrl: '/assets/aistudio/Gemini_Generated_Image_3a34645f1a585a65_e3764465.jpeg',
+    imageUrl: ASSETS.showroomWorkshop,
     externalUrl: '',
     isActive: true,
     sortOrder: 4,

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, MessageCircle, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { buildWhatsAppUrl } from '../lib/formatters';
 import type { RouteView, SiteSettings } from '../types/showroom';
 import { MagneticWrapper, PREMIUM_EASE } from './motion/MotionPrimitives';
@@ -20,16 +20,50 @@ const NAV_ITEMS: { label: string; route: RouteView }[] = [
   { label: 'Kontak', route: 'kontak' },
 ];
 
+function isLightBackgroundAtPoint(
+  header: HTMLElement,
+  x: number,
+  y: number,
+): boolean {
+  const underHeader = document
+    .elementsFromPoint(x, y)
+    .find((element) => !header.contains(element));
+
+  if (!underHeader) return false;
+
+  const themedSection = underHeader.closest<HTMLElement>('[data-navbar-tone]');
+  if (themedSection) {
+    return themedSection.dataset.navbarTone === 'light';
+  }
+
+  for (
+    let element: Element | null = underHeader;
+    element;
+    element = element.parentElement
+  ) {
+    const channels = getComputedStyle(element)
+      .backgroundColor.match(/[\d.]+/g)
+      ?.map(Number);
+    if (!channels || channels.length < 3 || (channels[3] ?? 1) <= 0.05) {
+      continue;
+    }
+
+    const [red, green, blue] = channels.slice(0, 3).map((channel) => {
+      const normalized = channel / 255;
+      return normalized <= 0.04045
+        ? normalized / 12.92
+        : ((normalized + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.55;
+  }
+
+  return false;
+}
+
 export function Navbar({ activeRoute, settings, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const [isOnLightBackground, setIsOnLightBackground] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
 
   const consultationUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
@@ -42,24 +76,69 @@ export function Navbar({ activeRoute, settings, onNavigate }: NavbarProps) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  useEffect(() => {
+    let animationFrame = 0;
+
+    const updateBackgroundTone = () => {
+      const header = headerRef.current;
+      if (!header) return;
+
+      const rect = header.getBoundingClientRect();
+      const sampleY = Math.min(
+        window.innerHeight - 1,
+        Math.max(0, rect.top + rect.height / 2),
+      );
+      const sampleXs = [0.1, 0.3, 0.5, 0.7, 0.9].map((ratio) =>
+        Math.min(window.innerWidth - 1, Math.max(0, rect.left + rect.width * ratio)),
+      );
+      const lightSamples = sampleXs.filter((x) =>
+        isLightBackgroundAtPoint(header, x, sampleY),
+      ).length;
+
+      setIsOnLightBackground(lightSamples >= Math.ceil(sampleXs.length / 2));
+    };
+
+    const scheduleUpdate = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(updateBackgroundTone);
+    };
+
+    const main = document.querySelector('main');
+    const observer = new MutationObserver(scheduleUpdate);
+    if (main) {
+      observer.observe(main, { childList: true, subtree: true });
+    }
+
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      observer.disconnect();
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+    };
+  }, [activeRoute]);
+
   return (
     <header
-      className={`sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-300 ${
-        scrolled
-          ? 'bg-[#06172F]/92 backdrop-blur-xl shadow-lg shadow-[#06172F]/25 border-b border-white/15'
-          : 'bg-[#06172F]/85 backdrop-blur-md border-b border-white/10'
-      }`}
+      ref={headerRef}
+      className="sticky top-0 z-50 -mb-16 bg-transparent [text-shadow:0_1px_3px_rgba(0,0,0,0.8)]"
+      style={{
+        backgroundColor: 'rgba(22, 119, 255, 0.1)',
+        borderBottom: '1px solid rgba(125, 180, 255, 0.35)',
+      }}
     >
       <div
-        className={`max-w-7xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-4 lg:gap-6 xl:gap-8 transition-[height] duration-300 ${
-          scrolled ? 'h-14' : 'h-16'
-        }`}
+        className="max-w-7xl mx-auto h-16 px-4 sm:px-8 flex items-center justify-between gap-4 lg:gap-6 xl:gap-8"
       >
         {/* Zone 1: Single-element brand wordmark */}
         <button
           type="button"
           onClick={() => handleSelect('home')}
-          className="font-display text-sm sm:text-base xl:text-lg font-extrabold tracking-tight text-white hover:text-[#7DB4FF] transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677FF] rounded"
+          className="font-display text-sm sm:text-base xl:text-lg font-extrabold tracking-tight transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677FF] rounded"
+          style={{ color: isOnLightBackground ? '#0b3f78' : '#fff' }}
         >
           OMODA | JAECOO Veteran Palembang
         </button>
@@ -80,10 +159,9 @@ export function Navbar({ activeRoute, settings, onNavigate }: NavbarProps) {
                 type="button"
                 onClick={() => handleSelect(item.route)}
                 className={`relative py-1 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1677FF] rounded ${
-                  isActive
-                    ? 'text-white'
-                    : 'text-slate-300 hover:text-white link-underline'
+                  isActive ? '' : 'link-underline'
                 }`}
+                style={{ color: isOnLightBackground ? '#0b3f78' : '#fff' }}
               >
                 {item.label}
                 {isActive ? (
@@ -117,7 +195,8 @@ export function Navbar({ activeRoute, settings, onNavigate }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={mobileOpen}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+            style={{ color: isOnLightBackground ? '#0b3f78' : '#fff' }}
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
